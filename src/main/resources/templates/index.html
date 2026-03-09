@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manager Fișiere</title>
+
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+
+        form {
+            background-color: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #34495e;
+        }
+
+        input[type="file"],
+        input[type="text"],
+        select {
+            margin-top: 5px;
+            padding: 7px 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            width: 250px;
+        }
+
+        button {
+            background-color: #3498db;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            margin-top: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background-color: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #2980b9;
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f6f8fa;
+        }
+
+        tr:hover {
+            background-color: #dbe9f4;
+        }
+
+        /* Formurile inline din coloana actiuni */
+        form[style*="display:inline"] {
+            display: inline;
+            margin-left: 5px;
+        }
+    </style>
+
+
+</head>
+<body>
+<h1>Încărcare fișiere</h1>
+
+<!-- Mesaj eroare -->
+<div th:if="${error}" style="color: red;">
+    <p th:text="${error}">Eroare</p>
+</div>
+
+<!-- Formular încărcare fișiere -->
+<form method="post" enctype="multipart/form-data" th:action="@{/upload}">
+    <label>Selectează fișiere:</label>
+    <input type="file" name="files" multiple required/><br/><br/>
+
+    <!-- Select utilizator existent -->
+    <label>Selectează utilizator:</label>
+    <select name="usernameSelect">
+        <option value="">-- Selectează --</option>
+        <option th:each="user : ${users}"
+                th:value="${user.username}"
+                th:text="${user.username}">
+        </option>
+    </select>
+
+    <!-- SAU introducere nume utilizator nou -->
+    <label>SAU introdu nume utilizator:</label>
+    <input type="text" name="usernameInput"/><br/><br/>
+
+    <!-- Selectare director existent -->
+    <label>Selectează director:</label>
+    <select name="directoryId">
+        <option value="">-- Selectează --</option>
+        <option th:each="dir : ${directories}"
+                th:value="${dir.id}"
+                th:text="${dir.name}">
+        </option>
+    </select>
+
+    <!-- SAU crează director nou -->
+    <label>SAU introdu nume director nou:</label>
+    <input type="text" name="newDirectoryName"/><br/><br/>
+
+    <button type="submit">Încarcă</button>
+</form>
+
+<hr/>
+
+<!-- Afișare directoare și fișiere -->
+<h2>Fișiere existente pe directoare:</h2>
+
+<div th:each="directory : ${directories}">
+    <h3 th:text="${directory.name}">Nume director</h3>
+
+    <!-- Buton ștergere director -->
+    <form th:action="@{/deleteDirectory/{id}(id=${directory.id})}" method="post" style="display:inline;">
+        <button type="submit">Șterge director</button>
+    </form>
+
+    <table border="1">
+        <thead>
+        <tr>
+            <th>Nume fișier</th>
+            <th>Dată încărcare</th>
+            <th>Încărcat de</th>
+            <th>Acțiuni</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="file : ${directory.files}">
+            <td th:text="${file.filename}">Nume fișier</td>
+            <td th:text="${file.uploadDateFormatted}">Dată</td>
+            <td th:text="${file.uploadedBy.username}">Utilizator</td>
+            <td>
+                <a th:href="@{/download/{id}(id=${file.id})}">
+                    <button type="button">Descarcă</button>
+                </a>
+
+                <!-- Buton ștergere fișier -->
+                <form th:action="@{/deleteFile/{id}(id=${file.id})}" method="post" style="display:inline;">
+                    <button type="submit">Șterge</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <br/>
+</div>
+
+</body>
+</html>
